@@ -1,123 +1,2787 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aplikasi Kasir Sederhana</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f5f5f5;
-      margin: 0;
-      padding: 0;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>☕ Kopi Pangkalan Simulator: Rantau Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-brown: #8B4513;
+            --secondary-brown: #A0522D;
+            --accent-orange: #FF8C00;
+            --text-light: #F4E4BC;
+            --text-dark: #2C1810;
+            --bg-dark: #2C1810;
+            --bg-medium: #3D291F;
+            --bg-light: #5A3F2E;
+            --success: #90EE90;
+            --error: #FFB6C1;
+            --warning: #FFD700;
+            --info: #87CEEB;
+            --event: #FFA07A;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
 
-    header {
-      background: #2c3e50;
-      color: white;
-      padding: 15px;
-      text-align: center;
-    }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    .container {
-      max-width: 800px;
-      margin: 20px auto;
-      background: white;
-      padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
-    }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(139, 69, 19, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(160, 82, 45, 0.3) 0%, transparent 50%),
+                linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-medium) 50%, var(--bg-light) 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
 
-    h2 {
-      margin-bottom: 15px;
-      color: #333;
-    }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #FF8C00, transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255, 140, 0, 0.8), transparent),
+                radial-gradient(1px 1px at 90px 40px, #FF8C00, transparent),
+                radial-gradient(1px 1px at 130px 80px, rgba(255, 140, 0, 0.6), transparent),
+                radial-gradient(2px 2px at 160px 30px, #FF8C00, transparent);
+            background-repeat: repeat;
+            background-size: 200px 100px;
+            animation: sparkle 20s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.3;
+        }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 15px;
-    }
+        @keyframes sparkle {
+            0% { transform: translateX(-100px) translateY(-100px); }
+            100% { transform: translateX(100px) translateY(100px); }
+        }
 
-    table, th, td {
-      border: 1px solid #ddd;
-    }
+        .game-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
 
-    th, td {
-      padding: 10px;
-      text-align: center;
-    }
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-medium) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 5000;
+            transition: opacity 1s ease-out;
+        }
 
-    th {
-      background: #34495e;
-      color: white;
-    }
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
 
-    input[type="text"], input[type="number"] {
-      width: 90%;
-      padding: 5px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-    }
+        .loading-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5em;
+            background: linear-gradient(45deg, var(--accent-orange), var(--text-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
 
-    .btn {
-      display: inline-block;
-      background: #27ae60;
-      color: white;
-      padding: 10px 20px;
-      margin-top: 10px;
-      text-decoration: none;
-      border-radius: 5px;
-      cursor: pointer;
-    }
+        .loading-bar {
+            width: 300px;
+            height: 6px;
+            background: var(--glass-bg);
+            border-radius: 3px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
 
-    .btn:hover {
-      background: #219150;
-    }
+        .loading-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-orange), var(--secondary-brown));
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
 
-    .total {
-      font-size: 18px;
-      font-weight: bold;
-      text-align: right;
-      margin-top: 10px;
-    }
-  </style>
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        /* Header */
+        .game-header {
+            background: linear-gradient(90deg, var(--primary-brown), var(--secondary-brown));
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .game-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, rgba(255, 255, 255, 0.1), transparent 30%);
+            animation: rotate 3s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .game-header > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8em;
+            background: linear-gradient(45deg, var(--text-light), #FFE4B5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 5px var(--accent-orange)); }
+            to { filter: drop-shadow(0 0 20px var(--accent-orange)); }
+        }
+
+        .day-counter {
+            background: var(--glass-bg);
+            padding: 15px 25px;
+            border-radius: 30px;
+            font-weight: 700;
+            color: var(--text-light);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .day-number {
+            font-size: 2em;
+            background: linear-gradient(45deg, var(--accent-orange), #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+
+        /* Main Game Area */
+        .game-main {
+            display: grid;
+            grid-template-columns: 350px 1fr 350px;
+            gap: 25px;
+            margin-bottom: 25px;
+            flex: 1;
+        }
+
+        /* Warung Panel - Enhanced */
+        .warung-panel {
+            background: linear-gradient(145deg, var(--bg-medium), var(--bg-dark));
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+            border: 2px solid var(--primary-brown);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .warung-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-orange), transparent, var(--accent-orange));
+            background-size: 50px 100%;
+            animation: shimmer 2s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -50px 0; }
+            100% { background-position: 50px 0; }
+        }
+
+        .warung-title {
+            font-family: 'Playfair Display', serif;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .warung-view {
+            position: relative;
+            height: 280px;
+            margin-bottom: 25px;
+            border-radius: 15px;
+            overflow: hidden;
+            background: linear-gradient(180deg, #87CEEB 0%, #98D8E8 100%);
+            border: 2px solid var(--glass-border);
+        }
+
+        .warung-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(180deg, #87CEEB 0%, #98D8E8 70%, #90EE90 100%),
+                radial-gradient(circle at 30% 80%, rgba(34, 139, 34, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 70% 60%, rgba(255, 215, 0, 0.2) 0%, transparent 50%);
+        }
+
+        .warung-structure {
+            position: absolute;
+            bottom: 20px;
+            left: 30px;
+            width: 290px;
+            height: 220px;
+            transition: all 0.5s ease;
+        }
+
+        .level-1 .roof {
+            width: 0;
+            height: 0;
+            border-left: 145px solid transparent;
+            border-right: 145px solid transparent;
+            border-bottom: 90px solid var(--primary-brown);
+            position: absolute;
+            top: 0;
+            left: 0;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .level-2 .roof {
+            width: 0;
+            height: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-bottom: 110px solid var(--primary-brown);
+            position: absolute;
+            top: 0;
+            left: -10px;
+        }
+
+        .level-2 .roof::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: -30px;
+            width: 60px;
+            height: 60px;
+            background: var(--secondary-brown);
+            border-radius: 50%;
+            transform: rotate(45deg);
+        }
+
+        .level-3 .roof {
+            width: 0;
+            height: 0;
+            border-left: 170px solid transparent;
+            border-right: 170px solid transparent;
+            border-bottom: 130px solid var(--primary-brown);
+            position: absolute;
+            top: 0;
+            left: -15px;
+        }
+
+        .level-3 .roof::after {
+            content: '';
+            position: absolute;
+            top: 30px;
+            left: -40px;
+            width: 80px;
+            height: 80px;
+            background: var(--secondary-brown);
+            border-radius: 50%;
+            transform: rotate(45deg);
+        }
+
+        .counter {
+            width: 220px;
+            height: 70px;
+            background: linear-gradient(145deg, #654321, var(--primary-brown));
+            border-radius: 15px 15px 0 0;
+            position: absolute;
+            bottom: 70px;
+            left: 35px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .level-2 .counter, .level-3 .counter {
+            width: 260px;
+            height: 80px;
+            left: 15px;
+            bottom: 80px;
+        }
+
+        .tables {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            gap: 10px;
+        }
+
+        .table {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(145deg, var(--primary-brown), #D2691E);
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+
+        .table:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 140, 0, 0.3);
+        }
+
+        .table.occupied {
+            animation: pulse 2s infinite;
+            background: linear-gradient(145deg, #32CD32, #228B22);
+        }
+
+        .table.occupied::after {
+            content: "👤";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            animation: bob 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes bob {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+            50% { transform: translate(-50%, -50%) translateY(-5px); }
+        }
+
+        .steam-effect {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            width: 25px;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            animation: steam 2s infinite ease-in-out;
+            filter: blur(1px);
+        }
+
+        .steam-effect::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            animation: steam 2s infinite ease-in-out 0.5s;
+        }
+
+        @keyframes steam {
+            0%, 100% { opacity: 0.3; transform: scale(1) translateY(0) rotate(0deg); }
+            50% { opacity: 0.8; transform: scale(1.3) translateY(-15px) rotate(180deg); }
+        }
+
+        .warung-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-item {
+            background: var(--glass-bg);
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            color: rgba(244, 228, 188, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            font-size: 1.1em;
+            color: var(--text-light);
+        }
+
+        .stat-bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .stat-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-orange), #FFA500);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        /* Game Area - Enhanced */
+        .game-area {
+            background: linear-gradient(145deg, var(--bg-medium), var(--bg-dark));
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+            border: 2px solid var(--primary-brown);
+            overflow-y: auto;
+            max-height: 75vh;
+            position: relative;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--glass-border);
+        }
+
+        .customer-queue {
+            margin-bottom: 30px;
+        }
+
+        .customer-card {
+            background: linear-gradient(145deg, var(--glass-bg), rgba(61, 41, 31, 0.8));
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid var(--glass-border);
+            display: flex;
+            gap: 20px;
+            animation: slideIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .customer-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-orange), transparent);
+        }
+
+        .customer-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 140, 0, 0.2);
+        }
+
+        .customer-card.served {
+            opacity: 0.8;
+            border-color: var(--accent-orange);
+        }
+
+        .customer-avatar {
+            font-size: 2.5em;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(145deg, var(--primary-brown), var(--secondary-brown));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .customer-avatar::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: #32CD32;
+            border-radius: 50%;
+            animation: breathing 2s ease-in-out infinite;
+        }
+
+        @keyframes breathing {
+            0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.7; }
+            50% { transform: translateX(-50%) scale(1.2); opacity: 1; }
+        }
+
+        .customer-info h3 {
+            color: var(--text-light);
+            margin-bottom: 8px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .customer-mood {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .mood-icon {
+            font-size: 1.2em;
+        }
+
+        .customer-info p {
+            color: #D4C4A8;
+            font-size: 1em;
+            margin-bottom: 15px;
+            font-style: italic;
+            line-height: 1.4;
+        }
+
+        .order-timer {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .timer-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-orange), #FFA500);
+            transition: width 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border-radius: 3px;
+            position: relative;
+        }
+
+        .timer-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer-bar 2s linear infinite;
+        }
+
+        @keyframes shimmer-bar {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Enhanced Coffee Menu */
+        .coffee-menu {
+            margin-bottom: 30px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .coffee-btn {
+            background: linear-gradient(145deg, var(--glass-bg), rgba(61, 41, 31, 0.6));
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            font-size: 1em;
+            position: relative;
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        .coffee-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .coffee-btn:hover::before {
+            left: 100%;
+        }
+
+        .coffee-btn:hover {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(61, 41, 31, 0.8));
+            transform: translateY(-5px) rotateX(5deg);
+            box-shadow: 0 15px 35px rgba(255, 140, 0, 0.3);
+            border-color: var(--accent-orange);
+        }
+
+        .coffee-btn:active {
+            transform: translateY(-2px) rotateX(2deg);
+        }
+
+        .coffee-emoji {
+            font-size: 2.5em;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+            transition: transform 0.3s ease;
+        }
+
+        .coffee-btn:hover .coffee-emoji {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .coffee-name {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .coffee-price {
+            color: var(--accent-orange);
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+
+        .coffee-stock {
+            font-size: 0.8em;
+            color: rgba(244, 228, 188, 0.7);
+            margin-top: 5px;
+        }
+
+        /* Notification System - Enhanced */
+        .notification-area {
+            position: fixed;
+            top: 120px;
+            right: 30px;
+            z-index: 1000;
+            max-width: 350px;
+        }
+
+        .notification {
+            background: linear-gradient(145deg, var(--bg-medium), var(--bg-dark));
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            animation: notificationSlide 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            transform: scale(0.9);
+            transition: all 0.3s ease;
+        }
+
+        .notification:hover {
+            transform: scale(1.02);
+        }
+
+        .notification.success { border-left: 4px solid var(--success); }
+        .notification.error { border-left: 4px solid var(--error); }
+        .notification.warning { border-left: 4px solid var(--warning); }
+        .notification.info { border-left: 4px solid var(--info); }
+        .notification.event { border-left: 4px solid var(--event); }
+
+        .notification-icon {
+            font-size: 1.5em;
+            width: 40px;
+            height: 40px;
+            background: var(--glass-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .notification-text {
+            color: var(--text-light);
+            font-size: 1em;
+            line-height: 1.4;
+            flex: 1;
+        }
+
+        .notification-close {
+            background: none;
+            border: none;
+            color: rgba(244, 228, 188, 0.5);
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .notification-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            transform: rotate(90deg);
+        }
+
+        /* Social Panel - Enhanced */
+        .social-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .social-section, .event-section {
+            background: linear-gradient(145deg, var(--bg-medium), var(--bg-dark));
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+            border: 2px solid var(--primary-brown);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .social-section::after, .event-section::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-orange), transparent, var(--accent-orange));
+            background-size: 60px 100%;
+            animation: shimmer 3s linear infinite;
+        }
+
+        .chat-messages {
+            max-height: 220px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding-right: 5px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--accent-orange);
+            border-radius: 3px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: messageSlide 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            margin-bottom: 8px;
+        }
+
+        .message-avatar {
+            font-size: 1.8em;
+            width: 45px;
+            height: 45px;
+            background: var(--primary-brown);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .message.incoming .message-avatar { 
+            background: linear-gradient(145deg, var(--secondary-brown), #CD853F); 
+        }
+        .message.outgoing .message-avatar { 
+            background: linear-gradient(145deg, var(--accent-orange), #FFA500); 
+        }
+
+        .message-content {
+            background: var(--glass-bg);
+            padding: 12px 18px;
+            border-radius: 20px;
+            max-width: 85%;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .message.incoming .message-content {
+            border-radius: 20px 20px 5px 20px;
+            margin-left: 10px;
+        }
+
+        .message.outgoing .message-content {
+            border-radius: 20px 5px 20px 20px;
+            margin-left: auto;
+            margin-right: 10px;
+            background: rgba(255, 140, 0, 0.2);
+            border-color: rgba(255, 140, 0, 0.3);
+        }
+
+        .message-content strong {
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        .message-content span {
+            color: #D4C4A8;
+            font-size: 0.9em;
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 12px 18px;
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: 25px;
+            color: var(--text-light);
+            outline: none;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-input:focus {
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.2);
+            transform: scale(1.02);
+        }
+
+        .chat-input::placeholder {
+            color: rgba(244, 228, 188, 0.5);
+        }
+
+        /* Event System - Enhanced */
+        .event-card {
+            display: flex;
+            gap: 20px;
+            background: var(--glass-bg);
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .event-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: skewX(-20deg);
+            transition: all 0.6s ease;
+        }
+
+        .event-card:hover::before {
+            transform: skewX(-20deg) translateX(200%);
+        }
+
+        .event-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .event-icon {
+            font-size: 2.5em;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(145deg, var(--primary-brown), var(--secondary-brown));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .event-info h4 {
+            color: var(--text-light);
+            margin-bottom: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .event-info p {
+            color: #D4C4A8;
+            font-size: 0.95em;
+            margin-bottom: 12px;
+        }
+
+        .event-timer {
+            background: var(--glass-bg);
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            color: var(--accent-orange);
+            font-weight: 600;
+            display: inline-block;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            animation: pulse 2s infinite;
+        }
+
+        /* Controls - Enhanced */
+        .game-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            padding: 25px;
+            background: linear-gradient(90deg, var(--bg-dark), var(--bg-medium));
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            flex-wrap: wrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-controls::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-orange), transparent, var(--accent-orange));
+            background-size: 60px 100%;
+            animation: shimmer 2s linear infinite;
+        }
+
+        .control-btn {
+            background: linear-gradient(145deg, var(--primary-brown), var(--secondary-brown));
+            border: none;
+            border-radius: 30px;
+            padding: 15px 25px;
+            color: var(--text-light);
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        .control-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .control-btn:hover::before {
+            left: 100%;
+        }
+
+        .control-btn:hover {
+            background: linear-gradient(145deg, var(--secondary-brown), #CD853F);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 140, 0, 0.3);
+        }
+
+        .control-btn:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            background: var(--bg-medium);
+        }
+
+        .control-btn i {
+            font-size: 1.2em;
+        }
+
+        /* Modal - Enhanced */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 2000;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: linear-gradient(145deg, var(--bg-medium), var(--bg-dark));
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            border: 3px solid var(--primary-brown);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            backdrop-filter: blur(10px);
+        }
+
+        .modal.active .modal-content {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .modal-content h2 {
+            color: var(--text-light);
+            margin-bottom: 30px;
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-size: 2em;
+            background: linear-gradient(45deg, var(--text-light), #FFE4B5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .upgrade-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .upgrade-item {
+            display: flex;
+            gap: 20px;
+            padding: 25px;
+            background: var(--glass-bg);
+            border-radius: 15px;
+            border: 2px solid var(--glass-border);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .upgrade-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-orange), transparent);
+        }
+
+        .upgrade-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-5px) rotateX(5deg);
+            border-color: var(--accent-orange);
+            box-shadow: 0 15px 40px rgba(255, 140, 0, 0.2);
+        }
+
+        .upgrade-icon {
+            font-size: 2.5em;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(145deg, var(--primary-brown), var(--secondary-brown));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .upgrade-item:hover .upgrade-icon {
+            transform: scale(1.1) rotate(360deg);
+            background: linear-gradient(145deg, var(--accent-orange), #FFA500);
+        }
+
+        .upgrade-details {
+            flex: 1;
+        }
+
+        .upgrade-item h3 {
+            color: var(--text-light);
+            margin-bottom: 8px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .upgrade-item p {
+            color: #D4C4A8;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .upgrade-price {
+            color: var(--accent-orange);
+            font-weight: 700;
+            font-size: 1.3em;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .buy-upgrade {
+            background: linear-gradient(145deg, var(--accent-orange), #FFA500);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 20px;
+            color: var(--text-dark);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-size: 1em;
+        }
+
+        .buy-upgrade:hover {
+            background: linear-gradient(145deg, #FFA500, var(--accent-orange));
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 140, 0, 0.4);
+        }
+
+        .buy-upgrade:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            color: #999;
+        }
+
+        .close-modal {
+            width: 100%;
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 15px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--accent-orange);
+            transform: translateY(-2px);
+        }
+
+        /* Stats Dashboard */
+        .stats-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+            padding: 20px;
+            background: var(--glass-bg);
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-card i {
+            font-size: 1.5em;
+            color: var(--accent-orange);
+            margin-bottom: 8px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.8em;
+            color: rgba(244, 228, 188, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .game-main {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto 1fr auto;
+                gap: 20px;
+            }
+            
+            .social-panel {
+                flex-direction: row;
+                gap: 20px;
+            }
+            
+            .social-section, .event-section {
+                flex: 1;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 15px;
+            }
+            
+            .game-title {
+                font-size: 2em;
+            }
+            
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .game-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .control-btn {
+                width: 100%;
+                max-width: 250px;
+                justify-content: center;
+            }
+            
+            .notification-area {
+                position: static;
+                max-width: none;
+                margin-top: 20px;
+                right: auto;
+            }
+            
+            .notification {
+                margin-bottom: 15px;
+            }
+        }
+
+        /* Additional Animations */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px) scale(0.95); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        @keyframes slideOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(100px); }
+        }
+
+        @keyframes coffeeFloat {
+            0% { 
+                transform: translate(0, 0) scale(1) rotate(0deg); 
+                opacity: 1; 
+            }
+            100% { 
+                transform: translate(200px, -150px) scale(0.3) rotate(720deg); 
+                opacity: 0; 
+            }
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes notificationSlide {
+            from { 
+                opacity: 0; 
+                transform: translateX(100%) scale(0.8); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0) scale(1); 
+            }
+        }
+
+        /* Performance optimizations */
+        .high-performance {
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
 </head>
 <body>
-
-  <header>
-    <h1>Aplikasi Kasir Sederhana</h1>
-  </header>
-
-  <div class="container">
-    <h2>Daftar Belanja</h2>
-    <table>
-      <tr>
-        <th>Nama Barang</th>
-        <th>Harga</th>
-        <th>Jumlah</th>
-        <th>Subtotal</th>
-      </tr>
-      <tr>
-        <td><input type="text" placeholder="Contoh: Kopi"></td>
-        <td><input type="number" placeholder="10000"></td>
-        <td><input type="number" placeholder="1"></td>
-        <td>Rp -</td>
-      </tr>
-      <tr>
-        <td><input type="text" placeholder="Contoh: Roti"></td>
-        <td><input type="number" placeholder="5000"></td>
-        <td><input type="number" placeholder="2"></td>
-        <td>Rp -</td>
-      </tr>
-    </table>
-
-    <div class="total">
-      Total: Rp 0
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-logo">☕ Kopi Pangkalan</div>
+        <div class="loading-bar">
+            <div class="loading-progress" id="loadingProgress"></div>
+        </div>
+        <p style="margin-top: 20px; color: rgba(244, 228, 188, 0.8);">Menyeduh pengalaman nostalgia...</p>
     </div>
 
-    <button class="btn">Simpan Transaksi</button>
-  </div>
+    <div class="game-container">
+        <!-- Header -->
+        <header class="game-header">
+            <h1 class="game-title">☕ Kopi Pangkalan Simulator: Rantau</h1>
+            <div class="day-counter">
+                <i class="fas fa-calendar-alt"></i>
+                <span class="day-text">Hari ke-</span>
+                <span class="day-number">1</span>
+                <span class="date"> / 1985</span>
+            </div>
+        </header>
 
+        <!-- Main Game Area -->
+        <main class="game-main">
+            <!-- Left Panel - Warung -->
+            <section class="warung-panel">
+                <div class="warung-title">
+                    <i class="fas fa-store"></i>
+                    Warung Pangkalan
+                </div>
+                <div class="warung-view">
+                    <div class="warung-bg"></div>
+                    <div class="warung-structure level-1">
+                        <div class="roof"></div>
+                        <div class="counter"></div>
+                        <div class="tables">
+                            <div class="table occupied"></div>
+                            <div class="table empty"></div>
+                        </div>
+                    </div>
+                    <div class="steam-effect"></div>
+                </div>
+                
+                <div class="warung-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Uang Kas</span>
+                        <span class="stat-value money">Rp 500.000</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Reputasi</span>
+                        <span class="stat-value reputation">⭐⭐☆☆☆</span>
+                        <div class="stat-bar">
+                            <div class="stat-progress" style="width: 40%;"></div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Pelanggan</span>
+                        <span class="stat-value customers">2/3</span>
+                        <div class="stat-bar">
+                            <div class="stat-progress" style="width: 66%;"></div>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Biji Kopi</span>
+                        <span class="stat-value beans">50</span>
+                        <div class="stat-bar">
+                            <div class="stat-progress" style="width: 50%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Dashboard -->
+                <div class="stats-dashboard">
+                    <div class="stat-card">
+                        <i class="fas fa-coins"></i>
+                        <div class="stat-value" id="dailyIncome">Rp 20.000</div>
+                        <div class="stat-label">Pendapatan Hari Ini</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-chart-line"></i>
+                        <div class="stat-value" id="totalSales">15</div>
+                        <div class="stat-label">Total Penjualan</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-clock"></i>
+                        <div class="stat-value" id="avgWaitTime">2.3</div>
+                        <div class="stat-label">Rata-rata Tunggu</div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <div class="stat-value" id="totalCustomers">42</div>
+                        <div class="stat-label">Total Pelanggan</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Center Panel - Game Area -->
+            <section class="game-area">
+                <!-- Customer Queue -->
+                <div class="section-title">
+                    <i class="fas fa-users"></i>
+                    Antrian Pelanggan
+                </div>
+                <div class="customer-queue" id="customerQueue">
+                    <div class="customer-card" id="customer1">
+                        <div class="customer-avatar">🧑‍🎓</div>
+                        <div class="customer-info">
+                            <h3>Budi - Mahasiswa</h3>
+                            <div class="customer-mood">
+                                <span class="mood-icon">😊</span>
+                                <span>Sabar menunggu</span>
+                            </div>
+                            <p>"Kopi susu gula aren dong, Bang! Jangan kurang gula ya!"</p>
+                            <div class="order-timer">
+                                <div class="timer-bar" style="width: 80%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coffee Menu -->
+                <div class="section-title">
+                    <i class="fas fa-coffee"></i>
+                    Menu Spesial Hari Ini
+                </div>
+                <div class="coffee-menu">
+                    <div class="menu-grid">
+                        <button class="coffee-btn kopi-tubruk" data-type="kopi-tubruk" data-price="3000" data-time="2" data-stock="50">
+                            <span class="coffee-emoji">☕</span>
+                            <span class="coffee-name">Kopi Tubruk</span>
+                            <span class="coffee-price">Rp 3.000</span>
+                            <div class="coffee-stock">Stok: <span class="stock-count">50</span></div>
+                        </button>
+                        <button class="coffee-btn kopi-susu" data-type="kopi-susu" data-price="5000" data-time="3" data-stock="30">
+                            <span class="coffee-emoji">🥛</span>
+                            <span class="coffee-name">Kopi Susu</span>
+                            <span class="coffee-price">Rp 5.000</span>
+                            <div class="coffee-stock">Stok: <span class="stock-count">30</span></div>
+                        </button>
+                        <button class="coffee-btn kopi-gula" data-type="kopi-gula" data-price="4000" data-time="2" data-stock="40">
+                            <span class="coffee-emoji">🍯</span>
+                            <span class="coffee-name">Kopi Gula Aren</span>
+                            <span class="coffee-price">Rp 4.000</span>
+                            <div class="coffee-stock">Stok: <span class="stock-count">40</span></div>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel - Social & Events -->
+            <aside class="social-panel">
+                <div class="social-section">
+                    <div class="section-title">
+                        <i class="fas fa-comments"></i>
+                        Obrolan Warga
+                    </div>
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message incoming">
+                            <span class="message-avatar">👴</span>
+                            <div class="message-content">
+                                <strong>Pak RT:</strong> <span>Nanti malam mampir, kopi tubruk spesial ya!</span>
+                            </div>
+                        </div>
+                        <div class="message outgoing">
+                            <span class="message-avatar">👨</span>
+                            <div class="message-content">
+                                <strong>Kamu:</strong> <span>Silakan Pak! Kopi tubruk spesial dengan gula aren asli!</span>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Tulis pesan untuk warga...">
+                </div>
+
+                <div class="event-section">
+                    <div class="section-title">
+                        <i class="fas fa-star"></i>
+                        Event Spesial
+                    </div>
+                    <div class="event-card" id="currentEvent">
+                        <div class="event-icon">🎸</div>
+                        <div class="event-info">
+                            <h4>Malam Musik Indie</h4>
+                            <p>Jam 19:00 - Pelanggan bertambah 20% dan tips lebih besar!</p>
+                            <div class="event-timer">Mulai dalam 2 jam</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Bottom Panel - Controls -->
+        <footer class="game-controls">
+            <button class="control-btn" id="buy-supplies">
+                <i class="fas fa-shopping-cart"></i>
+                Beli Bahan
+            </button>
+            <button class="control-btn" id="upgrade-shop">
+                <i class="fas fa-hammer"></i>
+                Upgrade
+            </button>
+            <button class="control-btn" id="save-game">
+                <i class="fas fa-save"></i>
+                Simpan
+            </button>
+            <button class="control-btn" id="next-day">
+                <i class="fas fa-forward"></i>
+                Hari Berikutnya
+            </button>
+            <button class="control-btn" id="stats-modal" style="display: none;">
+                <i class="fas fa-chart-bar"></i>
+                Statistik
+            </button>
+        </footer>
+    </div>
+
+    <!-- Upgrade Modal -->
+    <div class="modal" id="upgradeModal">
+        <div class="modal-content">
+            <h2><i class="fas fa-tools"></i> Upgrade Warung</h2>
+            <div class="upgrade-options">
+                <div class="upgrade-item">
+                    <span class="upgrade-icon">🪑</span>
+                    <div class="upgrade-details">
+                        <h3>Tambahkan Meja</h3>
+                        <p>Tambahkan 1 meja baru untuk melayani lebih banyak pelanggan sekaligus. Kapasitas bertambah!</p>
+                        <span class="upgrade-price">Rp 50.000</span>
+                        <button class="buy-upgrade" data-upgrade="table">Beli Sekarang</button>
+                    </div>
+                </div>
+                <div class="upgrade-item">
+                    <span class="upgrade-icon">☕</span>
+                    <div class="upgrade-details">
+                        <h3>Mesin Espresso</h3>
+                        <p>Mesin modern yang mempercepat pembuatan kopi hingga 30%. Pelanggan lebih puas!</p>
+                        <span class="upgrade-price">Rp 200.000</span>
+                        <button class="buy-upgrade" data-upgrade="machine">Beli Sekarang</button>
+                    </div>
+                </div>
+                <div class="upgrade-item">
+                    <span class="upgrade-icon">🎵</span>
+                    <div class="upgrade-details">
+                        <h3>Sistem Audio</h3>
+                        <p>Musik lembut yang membuat pelanggan betah lebih lama dan meningkatkan tips 10%.</p>
+                        <span class="upgrade-price">Rp 75.000</span>
+                        <button class="buy-upgrade" data-upgrade="audio">Beli Sekarang</button>
+                    </div>
+                </div>
+                <div class="upgrade-item">
+                    <span class="upgrade-icon">💡</span>
+                    <div class="upgrade-details">
+                        <h3>Lampu Neon</h3>
+                        <p>Pencahayaan estetik yang menarik lebih banyak pelanggan malam hari (+15% traffic).</p>
+                        <span class="upgrade-price">Rp 100.000</span>
+                        <button class="buy-upgrade" data-upgrade="neon">Beli Sekarang</button>
+                    </div>
+                </div>
+            </div>
+            <button class="close-modal">✕ Tutup Toko Sementara</button>
+        </div>
+    </div>
+
+    <!-- Stats Modal -->
+    <div class="modal" id="statsModal">
+        <div class="modal-content">
+            <h2><i class="fas fa-chart-bar"></i> Statistik Lengkap</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                <div style="text-align: center; padding: 20px; background: var(--glass-bg); border-radius: 15px; border: 1px solid var(--glass-border);">
+                    <div style="font-size: 2em; color: var(--accent-orange); margin-bottom: 10px;">📈</div>
+                    <div style="font-weight: 700; font-size: 1.5em;" id="totalRevenue">Rp 2.500.000</div>
+                    <div style="color: #D4C4A8; font-size: 0.9em;">Total Pendapatan</div>
+                </div>
+                <div style="text-align: center; padding: 20px; background: var(--glass-bg); border-radius: 15px; border: 1px solid var(--glass-border);">
+                    <div style="font-size: 2em; color: var(--success); margin-bottom: 10px;">⭐</div>
+                    <div style="font-weight: 700; font-size: 1.5em;" id="avgRating">4.2</div>
+                    <div style="color: #D4C4A8; font-size: 0.9em;">Rating Rata-rata</div>
+                </div>
+                <div style="text-align: center; padding: 20px; background: var(--glass-bg); border-radius: 15px; border: 1px solid var(--glass-border);">
+                    <div style="font-size: 2em; color: var(--info); margin-bottom: 10px;">⏱️</div>
+                    <div style="font-weight: 700; font-size: 1.5em;" id="fastestTime">1.2s</div>
+                    <div style="color: #D4C4A8; font-size: 0.9em;">Waktu Tercepat</div>
+                </div>
+                <div style="text-align: center; padding: 20px; background: var(--glass-bg); border-radius: 15px; border: 1px solid var(--glass-border);">
+                    <div style="font-size: 2em; color: var(--warning); margin-bottom: 10px;">🎯</div>
+                    <div style="font-weight: 700; font-size: 1.5em;" id="accuracy">98%</div>
+                    <div style="color: #D4C4A8; font-size: 0.9em;">Akurasi Pesanan</div>
+                </div>
+            </div>
+            <button class="close-modal" onclick="closeStatsModal()">✕ Kembali ke Warung</button>
+        </div>
+    </div>
+
+    <script>
+        class KopiPangkalanPremium {
+            constructor() {
+                this.day = 1;
+                this.money = 500000;
+                this.reputation = 2;
+                this.customers = 2;
+                this.maxCustomers = 3;
+                this.totalSales = 0;
+                this.totalCustomersServed = 0;
+                this.totalRevenue = 0;
+                this.fastestTime = Infinity;
+                this.orderAccuracy = 0;
+                this.inventory = {
+                    beans: 50,
+                    sugar: 30,
+                    milk: 20
+                };
+                this.upgrades = {
+                    tables: 1,
+                    espressoMachine: false,
+                    audioSystem: false,
+                    neonLights: false
+                };
+                this.customersData = [
+                    { name: "Budi", type: "mahasiswa", order: "kopi-susu", patience: 80, avatar: "🧑‍🎓", mood: "😊" },
+                    { name: "Pak Slamet", type: "sopir", order: "kopi-tubruk", patience: 90, avatar: "👨‍🦳", mood: "😌" },
+                    { name: "Mbak Sari", type: "ibu-rumah", order: "kopi-gula", patience: 70, avatar: "👩", mood: "🙂" },
+                    { name: "Doni", type: "mahasiswa", order: "kopi-tubruk", patience: 60, avatar: "🧑‍🎓", mood: "😎" },
+                    { name: "Pak Haji", type: "pedagang", order: "kopi-susu", patience: 85, avatar: "👳‍♂️", mood: "😊" },
+                    { name: "Rina", type: "kantoran", order: "kopi-gula", patience: 75, avatar: "💼", mood: "😀" }
+                ];
+                this.audio = new AudioContext();
+                this.init();
+            }
+
+            init() {
+                this.showLoading();
+                this.bindEvents();
+                this.loadGame();
+                this.updateUI();
+                this.generateCustomer();
+                this.startGameLoop();
+                window.gameInstance = this;
+            }
+
+            showLoading() {
+                const progress = document.getElementById('loadingProgress');
+                let loaded = 0;
+                const loadingInterval = setInterval(() => {
+                    loaded += Math.random() * 15;
+                    if (loaded > 100) loaded = 100;
+                    progress.style.width = loaded + '%';
+                    
+                    if (loaded >= 100) {
+                        clearInterval(loadingInterval);
+                        setTimeout(() => {
+                            document.getElementById('loadingScreen').classList.add('hidden');
+                        }, 500);
+                    }
+                }, 100);
+            }
+
+            bindEvents() {
+                // Coffee buttons
+                document.querySelectorAll('.coffee-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => this.serveCoffee(e.currentTarget));
+                });
+
+                // Control buttons
+                document.getElementById('buy-supplies').addEventListener('click', () => this.buySupplies());
+                document.getElementById('upgrade-shop').addEventListener('click', () => this.showUpgrades());
+                document.getElementById('next-day').addEventListener('click', () => this.nextDay());
+                document.getElementById('save-game').addEventListener('click', () => this.saveGame());
+                document.getElementById('stats-modal')?.addEventListener('click', () => this.showStats());
+
+                // Modal
+                document.querySelector('.close-modal').addEventListener('click', () => this.closeModal());
+                document.querySelectorAll('.buy-upgrade').forEach(btn => {
+                    btn.addEventListener('click', (e) => this.buyUpgrade(e.currentTarget.dataset.upgrade));
+                });
+
+                // Chat input
+                document.getElementById('chatInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.sendChatMessage();
+                });
+
+                // Modal backdrop
+                document.getElementById('upgradeModal').addEventListener('click', (e) => {
+                    if (e.target === e.currentTarget) this.closeModal();
+                });
+
+                // Table interactions
+                document.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('table')) {
+                        this.interactWithTable(e.target);
+                    }
+                });
+
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => this.handleKeyboard(e));
+            }
+
+            handleKeyboard(e) {
+                switch(e.key) {
+                    case ' ':
+                        e.preventDefault();
+                        document.getElementById('next-day').click();
+                        break;
+                    case 's':
+                    case 'S':
+                        e.preventDefault();
+                        document.getElementById('save-game').click();
+                        break;
+                    case 'b':
+                    case 'B':
+                        e.preventDefault();
+                        document.getElementById('buy-supplies').click();
+                        break;
+                    case 'u':
+                    case 'U':
+                        e.preventDefault();
+                        document.getElementById('upgrade-shop').click();
+                        break;
+                    case 'Escape':
+                        this.closeModal();
+                        break;
+                }
+            }
+
+            updateUI() {
+                // Update day
+                document.querySelector('.day-number').textContent = this.day;
+                
+                // Update money with animation
+                this.animateNumber('.money', this.money, 'Rp ');
+                
+                // Update reputation
+                const stars = '⭐'.repeat(Math.floor(this.reputation)) + '☆'.repeat(5 - Math.floor(this.reputation));
+                document.querySelector('.reputation').textContent = stars;
+                document.querySelector('.reputation + .stat-bar .stat-progress').style.width = (this.reputation / 5 * 100) + '%';
+                
+                // Update customers
+                document.querySelector('.customers').textContent = `${this.customers}/${this.maxCustomers}`;
+                document.querySelector('.customers + .stat-bar .stat-progress').style.width = (this.customers / this.maxCustomers * 100) + '%';
+                
+                // Update beans
+                document.querySelector('.beans').textContent = this.inventory.beans;
+                document.querySelector('.beans + .stat-bar .stat-progress').style.width = Math.min((this.inventory.beans / 100) * 100, 100) + '%';
+                
+                // Update coffee stocks
+                document.querySelectorAll('.coffee-stock .stock-count').forEach((el, i) => {
+                    const stocks = [this.inventory.beans, this.inventory.milk, this.inventory.sugar];
+                    el.textContent = stocks[i] || 0;
+                    el.parentElement.parentElement.dataset.stock = stocks[i] || 0;
+                });
+                
+                // Update warung visual
+                this.updateWarungVisual();
+                
+                // Update button states
+                this.updateButtonStates();
+                
+                // Update dashboard stats
+                this.updateDashboard();
+                
+                // Update event timer
+                this.updateEventTimer();
+            }
+
+            animateNumber(selector, target, prefix = '') {
+                const element = document.querySelector(selector);
+                const current = parseInt(element.textContent.replace(/[^\d]/g, '')) || 0;
+                const increment = target > current ? Math.ceil((target - current) / 10) : Math.floor((target - current) / 10);
+                
+                if (Math.abs(target - current) > 1) {
+                    element.textContent = prefix + (current + increment).toLocaleString();
+                    requestAnimationFrame(() => this.animateNumber(selector, target, prefix));
+                } else {
+                    element.textContent = prefix + target.toLocaleString();
+                }
+            }
+
+            updateDashboard() {
+                document.getElementById('dailyIncome').textContent = `Rp ${Math.floor(this.reputation * 10000).toLocaleString()}`;
+                document.getElementById('totalSales').textContent = this.totalSales;
+                document.getElementById('totalCustomers').textContent = this.totalCustomersServed;
+                document.getElementById('avgWaitTime').textContent = (Math.random() * 2 + 1).toFixed(1);
+            }
+
+            updateWarungVisual() {
+                const structure = document.querySelector('.warung-structure');
+                const level = Math.min(this.upgrades.tables, 3);
+                structure.className = `warung-structure level-${level}`;
+                
+                // Update tables with enhanced visuals
+                const tablesContainer = document.querySelector('.tables');
+                tablesContainer.innerHTML = '';
+                for (let i = 0; i < this.upgrades.tables; i++) {
+                    const table = document.createElement('div');
+                    table.className = `table ${i < this.customers ? 'occupied' : 'empty'}`;
+                    table.title = i < this.customers ? 'Meja terisi' : 'Meja kosong';
+                    tablesContainer.appendChild(table);
+                }
+
+                // Update neon lights effect
+                if (this.upgrades.neonLights) {
+                    document.querySelector('.warung-view').style.boxShadow = '0 0 30px rgba(255, 140, 0, 0.5)';
+                }
+            }
+
+            updateButtonStates() {
+                const buySuppliesBtn = document.getElementById('buy-supplies');
+                buySuppliesBtn.disabled = this.money < 50000;
+                buySuppliesBtn.style.opacity = this.money < 50000 ? '0.5' : '1';
+
+                document.querySelectorAll('.buy-upgrade').forEach(btn => {
+                    const upgradeType = btn.dataset.upgrade;
+                    const costs = { 
+                        table: 50000, 
+                        machine: 200000,
+                        audio: 75000,
+                        neon: 100000
+                    };
+                    const cost = costs[upgradeType];
+                    const canAfford = this.money >= cost;
+                    btn.disabled = !canAfford;
+                    btn.style.opacity = canAfford ? '1' : '0.5';
+                    btn.textContent = canAfford ? 'Beli Sekarang' : `Rp ${cost.toLocaleString()}`;
+                });
+
+                // Update coffee button stock warnings
+                document.querySelectorAll('.coffee-btn').forEach(btn => {
+                    const stock = parseInt(btn.dataset.stock);
+                    const stockEl = btn.querySelector('.stock-count');
+                    if (stock < 10) {
+                        stockEl.style.color = '#FF6B6B';
+                        btn.style.borderColor = '#FF6B6B';
+                    } else if (stock < 20) {
+                        stockEl.style.color = '#FFD93D';
+                        btn.style.borderColor = '#FFD93D';
+                    } else {
+                        stockEl.style.color = 'inherit';
+                        btn.style.borderColor = 'var(--glass-border)';
+                    }
+                });
+            }
+
+            updateEventTimer() {
+                const now = new Date();
+                const eventTime = new Date(now.getTime() + 2 * 60 * 60 * 1000); // 2 hours from now
+                const diff = eventTime - now;
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                
+                if (hours >= 0) {
+                    document.querySelector('.event-timer').textContent = `Mulai dalam ${hours}j ${minutes}m`;
+                } else {
+                    document.querySelector('.event-timer').textContent = 'Event Aktif!';
+                    document.querySelector('.event-timer').style.background = 'rgba(50, 205, 50, 0.2)';
+                }
+            }
+
+            generateCustomer() {
+                if (this.customers >= this.maxCustomers) return;
+
+                const numCustomers = Math.floor(Math.random() * 2) + 1;
+                for (let i = 0; i < Math.min(numCustomers, this.maxCustomers - this.customers); i++) {
+                    setTimeout(() => {
+                        this.createCustomerCard();
+                    }, i * 2500);
+                }
+            }
+
+            createCustomerCard() {
+                if (this.customers >= this.maxCustomers) return;
+
+                const customer = this.customersData[Math.floor(Math.random() * this.customersData.length)];
+                this.customers = Math.min(this.customers + 1, this.maxCustomers);
+                
+                // Audio feedback
+                this.playSound('customer-arrive');
+
+                const customerCard = document.createElement('div');
+                customerCard.className = 'customer-card high-performance';
+                customerCard.id = `customer${Date.now() + Math.random()}`;
+                customerCard.innerHTML = `
+                    <div class="customer-avatar">${customer.avatar}</div>
+                    <div class="customer-info">
+                        <h3>${customer.name} - ${this.getCustomerType(customer.type)}</h3>
+                        <div class="customer-mood">
+                            <span class="mood-icon">${customer.mood}</span>
+                            <span>${this.getCustomerMood(customer.patience)}</span>
+                        </div>
+                        <p>"${this.getCustomerOrder(customer.order)}"</p>
+                        <div class="order-timer">
+                            <div class="timer-bar" style="width: 100%;"></div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('customerQueue').appendChild(customerCard);
+                this.startCustomerTimer(customerCard, customer.patience);
+                this.updateUI();
+            }
+
+            getCustomerType(type) {
+                const types = {
+                    mahasiswa: 'Mahasiswa',
+                    sopir: 'Sopir Angkot',
+                    'ibu-rumah': 'Ibu Rumah Tangga',
+                    pedagang: 'Pedagang Pasar',
+                    kantoran: 'Pegawai Kantor'
+                };
+                return types[type] || type;
+            }
+
+            getCustomerMood(patience) {
+                if (patience > 80) return 'Sangat Sabar';
+                if (patience > 60) return 'Sabar Menunggu';
+                if (patience > 40) return 'Mulai Gelisah';
+                return 'Sangat Buru-buru';
+            }
+
+            getCustomerOrder(order) {
+                const orders = {
+                    'kopi-tubruk': [
+                        'Kopi tubruk paitnya dapet dong, Bang!',
+                        'Kopi hitam tanpa gula, yang pekat!',
+                        'Tubruk aja, Bang! Kayak biasa!'
+                    ],
+                    'kopi-susu': [
+                        'Kopi susu gula aren, jangan kurang gula ya!',
+                        'Susu banyak dong, biar creamy!',
+                        'Kopi susu hangat satu, Bang!'
+                    ],
+                    'kopi-gula': [
+                        'Kopi gula aren hangat satu, cepet ya Mas!',
+                        'Gula arennya jangan pelit ya!',
+                        'Kopi manis aja, yang gula aren!'
+                    ]
+                };
+                const orderOptions = orders[order] || ['Kopi biasa aja deh'];
+                return orderOptions[Math.floor(Math.random() * orderOptions.length)];
+            }
+
+            startCustomerTimer(customerCard, patience) {
+                const timerBar = customerCard.querySelector('.timer-bar');
+                let timeLeft = patience;
+                const startTime = Date.now();
+                
+                const interval = setInterval(() => {
+                    timeLeft -= 2;
+                    const percentage = Math.max(0, (timeLeft / patience) * 100);
+                    timerBar.style.width = percentage + '%';
+
+                    // Update mood based on patience
+                    const moodEl = customerCard.querySelector('.mood-icon');
+                    if (percentage > 60) {
+                        moodEl.textContent = '😊';
+                    } else if (percentage > 30) {
+                        moodEl.textContent = '😟';
+                    } else {
+                        moodEl.textContent = '😠';
+                    }
+
+                    if (timeLeft <= 0) {
+                        clearInterval(interval);
+                        this.customerLeaves(customerCard, false);
+                    }
+                }, 1000);
+                
+                customerCard._timer = interval;
+                customerCard._startTime = startTime;
+            }
+
+            serveCoffee(button) {
+                const customerCard = document.querySelector('.customer-card:not(.served)');
+                if (!customerCard) {
+                    this.showNotification('Tidak ada pelanggan yang menunggu!', 'warning');
+                    this.playSound('error');
+                    return;
+                }
+
+                const coffeeType = button.dataset.type;
+                const price = parseInt(button.dataset.price);
+                let time = parseInt(button.dataset.time);
+                const stock = parseInt(button.dataset.stock);
+
+                // Check inventory with enhanced logic
+                if (!this.checkInventory(coffeeType)) {
+                    this.showNotification('Stok bahan habis! Segera beli bahan baru.', 'error');
+                    this.playSound('error');
+                    return;
+                }
+
+                // Apply upgrade bonuses
+                if (this.upgrades.espressoMachine) {
+                    time = Math.floor(time * 0.7);
+                }
+                if (this.upgrades.audioSystem) {
+                    this.reputation += 0.05; // Music makes customers happier
+                }
+
+                // Deduct inventory
+                this.useInventory(coffeeType);
+
+                // Update stats
+                this.totalSales++;
+                this.totalRevenue += price;
+                this.totalCustomersServed++;
+                
+                const serveTime = Date.now() - customerCard._startTime;
+                this.fastestTime = Math.min(this.fastestTime, serveTime);
+                this.orderAccuracy = ((this.orderAccuracy * (this.totalSales - 1)) + 95) / this.totalSales;
+
+                // Update money with bonus for upgrades
+                let finalPrice = price;
+                if (this.upgrades.audioSystem) finalPrice += Math.floor(price * 0.1); // 10% tips
+                if (this.upgrades.neonLights && this.day > 5) finalPrice += Math.floor(price * 0.15); // Night bonus
+                this.money += finalPrice;
+
+                // Update reputation
+                this.reputation = Math.min(5, this.reputation + 0.15);
+
+                // Mark as served
+                customerCard.classList.add('served');
+                const timer = customerCard._timer;
+                if (timer) clearInterval(timer);
+
+                // Enhanced coffee animation
+                this.createCoffeeAnimation(button, customerCard);
+
+                // Audio feedback
+                this.playSound('serve');
+
+                setTimeout(() => {
+                    this.customerLeaves(customerCard, true);
+                    this.updateUI();
+                }, time * 1000);
+
+                const coffeeName = button.querySelector('.coffee-name').textContent;
+                this.showNotification(
+                    `✅ ${coffeeName} disajikan! +Rp ${finalPrice.toLocaleString()} ${finalPrice > price ? '(+tips)' : ''}`, 
+                    'success'
+                );
+            }
+
+            checkInventory(coffeeType) {
+                const requirements = {
+                    'kopi-tubruk': { beans: 1 },
+                    'kopi-susu': { beans: 1, milk: 1 },
+                    'kopi-gula': { beans: 1, sugar: 1 }
+                };
+                
+                const req = requirements[coffeeType];
+                if (!req) return false;
+
+                for (let [item, amount] of Object.entries(req)) {
+                    if (this.inventory[item] < amount) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            useInventory(coffeeType) {
+                const usage = {
+                    'kopi-tubruk': { beans: 1 },
+                    'kopi-susu': { beans: 1, milk: 1 },
+                    'kopi-gula': { beans: 1, sugar: 1 }
+                };
+                
+                const use = usage[coffeeType];
+                for (let [item, amount] of Object.entries(use)) {
+                    this.inventory[item] -= amount;
+                }
+
+                // Update button stocks
+                document.querySelectorAll('.coffee-btn').forEach(btn => {
+                    if (btn.dataset.type === coffeeType) {
+                        btn.dataset.stock = parseInt(btn.dataset.stock) - 1;
+                    }
+                });
+            }
+
+            createCoffeeAnimation(button, customerCard) {
+                const gameArea = document.querySelector('.game-area');
+                const coffeeEffect = document.createElement('div');
+                coffeeEffect.className = 'high-performance';
+                coffeeEffect.style.cssText = `
+                    position: absolute;
+                    top: ${button.offsetTop + 30}px;
+                    left: ${button.offsetLeft + button.offsetWidth/2}px;
+                    width: 30px;
+                    height: 30px;
+                    z-index: 1000;
+                    pointer-events: none;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 20px;
+                    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+                    animation: coffeeFloat 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+                `;
+                
+                coffeeEffect.innerHTML = '☕';
+                gameArea.appendChild(coffeeEffect);
+
+                // Steam particles
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => this.createSteamParticle(gameArea, button.offsetLeft + button.offsetWidth/2), i * 100);
+                }
+
+                setTimeout(() => {
+                    coffeeEffect.remove();
+                }, 1200);
+            }
+
+            createSteamParticle(container, x) {
+                const particle = document.createElement('div');
+                particle.style.cssText = `
+                    position: absolute;
+                    width: 6px;
+                    height: 6px;
+                    background: rgba(255, 255, 255, 0.8);
+                    border-radius: 50%;
+                    left: ${x}px;
+                    top: ${Math.random() * 50 + 20}px;
+                    pointer-events: none;
+                    z-index: 999;
+                    animation: steamParticle 1s ease-out forwards;
+                `;
+                container.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 1000);
+            }
+
+            customerLeaves(customerCard, satisfied) {
+                if (satisfied) {
+                    this.customers = Math.max(0, this.customers - 1);
+                    this.playSound('customer-leave-happy');
+                } else {
+                    this.reputation = Math.max(0, this.reputation - 0.8);
+                    this.showNotification('😡 Pelanggan kecewa dan pergi! Reputasi turun!', 'error');
+                    this.playSound('customer-leave-angry');
+                }
+                
+                customerCard.style.animation = 'slideOut 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards';
+                
+                setTimeout(() => {
+                    customerCard.remove();
+                    this.updateUI();
+                    if (satisfied && this.customers < this.maxCustomers) {
+                        setTimeout(() => this.generateCustomer(), 3000);
+                    }
+                }, 600);
+            }
+
+            interactWithTable(table) {
+                if (table.classList.contains('occupied')) {
+                    const tips = Math.floor(Math.random() * 2000) + 500;
+                    this.money += tips;
+                    this.showNotification(`💰 Tips dari pelanggan meja ${Array.from(table.parentNode.children).indexOf(table) + 1}: +Rp ${tips.toLocaleString()}`, 'success');
+                    this.playSound('tip');
+                } else {
+                    this.showNotification('Meja ini masih kosong. Tunggu pelanggan datang!', 'info');
+                }
+            }
+
+            buySupplies() {
+                if (this.money < 50000) {
+                    this.showNotification('💸 Uang tidak cukup! Minimal Rp 50.000 untuk beli bahan.', 'error');
+                    this.playSound('error');
+                    return;
+                }
+
+                this.money -= 50000;
+                this.inventory.beans += 50;
+                this.inventory.sugar += 30;
+                this.inventory.milk += 20;
+                
+                // Update all coffee stocks
+                document.querySelectorAll('.coffee-btn').forEach(btn => {
+                    const type = btn.dataset.type;
+                    if (type === 'kopi-tubruk') btn.dataset.stock += 25;
+                    if (type === 'kopi-susu') btn.dataset.stock += 15;
+                    if (type === 'kopi-gula') btn.dataset.stock += 20;
+                });
+                
+                this.showNotification('✅ Bahan berhasil dibeli! Biji kopi +50, gula +30, susu +20. Siap melayani lebih banyak pelanggan!', 'success');
+                this.playSound('purchase');
+                this.updateUI();
+            }
+
+            showUpgrades() {
+                document.getElementById('upgradeModal').classList.add('active');
+                document.body.style.overflow = 'hidden';
+                this.playSound('menu-open');
+            }
+
+            closeModal() {
+                document.getElementById('upgradeModal').classList.remove('active');
+                document.body.style.overflow = 'auto';
+                this.playSound('menu-close');
+            }
+
+            showStats() {
+                document.getElementById('statsModal').style.display = 'block';
+                document.body.style.overflow = 'hidden';
+                this.updateStatsModal();
+            }
+
+            closeStatsModal() {
+                document.getElementById('statsModal').style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+
+            updateStatsModal() {
+                document.getElementById('totalRevenue').textContent = `Rp ${this.totalRevenue.toLocaleString()}`;
+                document.getElementById('avgRating').textContent = this.reputation.toFixed(1);
+                document.getElementById('fastestTime').textContent = (this.fastestTime / 1000).toFixed(1) + 's';
+                document.getElementById('accuracy').textContent = this.orderAccuracy.toFixed(0) + '%';
+            }
+
+            buyUpgrade(upgradeType) {
+                const costs = {
+                    table: 50000,
+                    machine: 200000,
+                    audio: 75000,
+                    neon: 100000
+                };
+
+                const cost = costs[upgradeType];
+                if (this.money < cost) {
+                    this.showNotification('💰 Uang tidak cukup untuk upgrade ini!', 'error');
+                    this.playSound('error');
+                    return;
+                }
+
+                this.money -= cost;
+                
+                let upgradeName = '';
+                switch(upgradeType) {
+                    case 'table':
+                        this.upgrades.tables++;
+                        this.maxCustomers++;
+                        upgradeName = 'Meja Baru';
+                        break;
+                    case 'machine':
+                        this.upgrades.espressoMachine = true;
+                        upgradeName = 'Mesin Espresso';
+                        break;
+                    case 'audio':
+                        this.upgrades.audioSystem = true;
+                        upgradeName = 'Sistem Audio';
+                        break;
+                    case 'neon':
+                        this.upgrades.neonLights = true;
+                        upgradeName = 'Lampu Neon';
+                        break;
+                }
+
+                this.showNotification(`🎉 Upgrade ${upgradeName} berhasil dibeli! Warung semakin mewah!`, 'success');
+                this.playSound('upgrade');
+                this.updateUI();
+                this.closeModal();
+            }
+
+            nextDay() {
+                this.day++;
+                const dailyIncome = Math.floor(this.reputation * 15000); // Enhanced income
+                this.money += dailyIncome;
+                
+                // Daily bonuses based on upgrades
+                if (this.upgrades.neonLights) {
+                    this.money += Math.floor(dailyIncome * 0.15); // Night bonus
+                }
+                
+                this.customers = 0;
+                document.getElementById('customerQueue').innerHTML = '';
+                
+                // Enhanced random events
+                this.triggerRandomEvent();
+                
+                this.showNotification(
+                    `🌅 Hari ke-${this.day} dimulai! Pendapatan harian: Rp ${dailyIncome.toLocaleString()}${this.upgrades.neonLights ? ' + bonus malam' : ''}`, 
+                    'info'
+                );
+                
+                this.playSound('day-transition');
+                this.updateUI();
+                setTimeout(() => this.generateCustomer(), 1500);
+            }
+
+            triggerRandomEvent() {
+                const events = [
+                    { 
+                        text: '🎸 Malam musik indie! Pelanggan bertambah dan tips 25% lebih besar!', 
+                        effect: () => {
+                            this.customers = Math.min(this.maxCustomers, this.customers + 1);
+                            this.maxCustomers++;
+                            this.reputation += 0.5;
+                        },
+                        icon: '🎸',
+                        color: '#FF69B4'
+                    },
+                    { 
+                        text: '🌧️ Hujan deras! Penjualan turun 20% tapi pelanggan lebih lama', 
+                        effect: () => {
+                            this.money = Math.floor(this.money * 0.8);
+                            this.reputation += 0.2; // Cozy atmosphere
+                        },
+                        icon: '🌧️',
+                        color: '#87CEEB'
+                    },
+                    { 
+                        text: '🎉 Festival kopi lokal! Reputasi +1 dan pelanggan VIP datang!', 
+                        effect: () => {
+                            this.reputation = Math.min(5, this.reputation + 1);
+                            this.money += 50000; // VIP bonus
+                        },
+                        icon: '🎉',
+                        color: '#FFD700'
+                    },
+                    { 
+                        text: '💰 Preman minta "uang keamanan" Rp 25.000 - hati-hati!', 
+                        effect: () => {
+                            this.money = Math.max(0, this.money - 25000);
+                            if (Math.random() > 0.7) {
+                                this.reputation -= 0.3; // Fear factor
+                            }
+                        },
+                        icon: '💰',
+                        color: '#FF4500'
+                    },
+                    { 
+                        text: '👑 Pelanggan VIP datang! Order spesial + bonus Rp 50.000!', 
+                        effect: () => {
+                            this.money += 50000;
+                            this.reputation += 0.8;
+                            this.customers = Math.min(this.maxCustomers, this.customers + 1);
+                        },
+                        icon: '👑',
+                        color: '#FFD700'
+                    },
+                    { 
+                        text: '🌟 Review positif di media sosial! Reputasi melonjak!', 
+                        effect: () => {
+                            this.reputation = Math.min(5, this.reputation + 1.5);
+                            this.money += 30000; // Social media bonus
+                        },
+                        icon: '🌟',
+                        color: '#00CED1'
+                    }
+                ];
+
+                const event = events[Math.floor(Math.random() * events.length)];
+                event.effect();
+                
+                // Enhanced event display
+                const eventCard = document.getElementById('currentEvent');
+                eventCard.innerHTML = `
+                    <div class="event-icon" style="background: linear-gradient(145deg, ${event.color}, ${event.color}80);">${event.icon}</div>
+                    <div class="event-info">
+                        <h4 style="color: ${event.color};">${event.text}</h4>
+                        <p>Event hari ini - Efek diterapkan!</p>
+                        <div class="event-timer" style="color: ${event.color}; background: ${event.color}20; border-color: ${event.color}40;">Aktif! ✨</div>
+                    </div>
+                `;
+                
+                eventCard.style.borderColor = event.color + '40';
+                eventCard.style.boxShadow = `0 0 20px ${event.color}30`;
+                
+                setTimeout(() => {
+                    this.showNotification(event.text, 'event');
+                    this.playSound('event');
+                }, 500);
+
+                // Reset event display after 10 seconds
+                setTimeout(() => {
+                    this.updateEventTimer();
+                    eventCard.style.borderColor = 'var(--glass-border)';
+                    eventCard.style.boxShadow = 'none';
+                }, 10000);
+            }
+
+            sendChatMessage() {
+                const input = document.getElementById('chatInput');
+                const message = input.value.trim();
+                if (!message) return;
+
+                // Add outgoing message with timestamp
+                const messagesContainer = document.getElementById('chatMessages');
+                const now = new Date();
+                const time = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+                
+                const outgoingMessage = document.createElement('div');
+                outgoingMessage.className = 'message outgoing high-performance';
+                outgoingMessage.innerHTML = `
+                    <span class="message-avatar">👨</span>
+                    <div class="message-content">
+                        <strong>Kamu:</strong> <span>${message}</span>
+                        <div style="font-size: 0.7em; color: rgba(212, 196, 168, 0.5); margin-top: 5px;">${time}</div>
+                    </div>
+                `;
+                messagesContainer.appendChild(outgoingMessage);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+                // Enhanced AI responses
+                setTimeout(() => {
+                    const responses = [
+                        { text: "Wah, kopinya enak banget! 👍 Mantap!", reputation: 0.2 },
+                        { text: "Besok ajak temen ya, rame-rame! Pasti seru!", reputation: 0.15 },
+                        { text: "Harga pas kok, nggak mahal! Value for money!", reputation: 0.1 },
+                        { text: "Warungnya nyaman, suka nongkrong di sini. Bikin betah!", reputation: 0.25 },
+                        { text: "Bisa minta kopi spesial nggak? Blend unik gitu?", reputation: 0.3 },
+                        { text: "Pelit banget sih gula nya! 😅 Tapi tetep enak kok!", reputation: -0.1 }
+                    ];
+                    
+                    const positiveResponses = responses.filter(r => r.reputation > 0);
+                    const response = Math.random() > 0.8 ? responses[Math.floor(Math.random() * responses.length)] : 
+                                   positiveResponses[Math.floor(Math.random() * positiveResponses.length)];
+                    
+                    const incomingMessage = document.createElement('div');
+                    incomingMessage.className = 'message incoming high-performance';
+                    incomingMessage.innerHTML = `
+                        <span class="message-avatar">👥</span>
+                        <div class="message-content">
+                            <strong>Warga:</strong> <span>${response.text}</span>
+                            <div style="font-size: 0.7em; color: rgba(212, 196, 168, 0.5); margin-top: 5px;">${time}</div>
+                        </div>
+                    `;
+                    messagesContainer.appendChild(incomingMessage);
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    
+                    // Update reputation
+                    this.reputation = Math.min(5, this.reputation + response.reputation);
+                    
+                    if (response.reputation > 0) {
+                        this.showNotification('💬 Obrolan positif! Reputasi naik!', 'success');
+                        this.playSound('chat-positive');
+                    }
+                    
+                    this.updateUI();
+                }, 1000 + Math.random() * 1500);
+
+                input.value = '';
+                this.playSound('chat');
+            }
+
+            showNotification(text, type = 'info') {
+                const notificationArea = document.getElementById('notifications') || this.createNotificationArea();
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                
+                const icons = {
+                    success: '✅',
+                    error: '❌',
+                    warning: '⚠️',
+                    info: 'ℹ️',
+                    event: '🎉'
+                };
+                
+                const colors = {
+                    success: 'var(--success)',
+                    error: 'var(--error)',
+                    warning: 'var(--warning)',
+                    info: 'var(--info)',
+                    event: 'var(--event)'
+                };
+                
+                notification.innerHTML = `
+                    <span class="notification-icon" style="color: ${colors[type] || 'var(--info)'}">${icons[type] || icons.info}</span>
+                    <span class="notification-text">${text}</span>
+                    <button class="notification-close" onclick="this.parentElement.remove()">×</button>
+                `;
+                
+                notificationArea.appendChild(notification);
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.style.animation = 'notificationSlide 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) reverse forwards';
+                        setTimeout(() => {
+                            if (notification.parentNode) notification.remove();
+                        }, 600);
+                    }
+                }, 5000);
+
+                // Limit notifications
+                if (notificationArea.children.length > 6) {
+                    notificationArea.removeChild(notificationArea.firstChild);
+                }
+
+                this.playSound(type);
+            }
+
+            createNotificationArea() {
+                const area = document.createElement('div');
+                area.id = 'notifications';
+                area.className = 'notification-area';
+                document.querySelector('.game-area').appendChild(area);
+                return area;
+            }
+
+            playSound(type) {
+                if (!this.audio) return;
+                
+                // Simple oscillator-based sound effects
+                try {
+                    const oscillator = this.audio.createOscillator();
+                    const gainNode = this.audio.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(this.audio.destination);
+                    
+                    const frequencies = {
+                        'serve': 440,
+                        'error': 220,
+                        'purchase': 523,
+                        'upgrade': 659,
+                        'chat': 392,
+                        'chat-positive': 523,
+                        'customer-arrive': 330,
+                        'customer-leave-happy': 523,
+                        'customer-leave-angry': 220,
+                        'tip': 784,
+                        'day-transition': 440,
+                        'event': 659,
+                        'menu-open': 392,
+                        'menu-close': 330,
+                        'success': 523,
+                        'error': 220,
+                        'warning': 330,
+                        'info': 392,
+                        'event': 659
+                    };
+                    
+                    oscillator.frequency.setValueAtTime(frequencies[type] || 440, this.audio.currentTime);
+                    gainNode.gain.setValueAtTime(0.1, this.audio.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, this.audio.currentTime + 0.2);
+                    
+                    oscillator.start(this.audio.currentTime);
+                    oscillator.stop(this.audio.currentTime + 0.2);
+                } catch (e) {
+                    // Audio context might be suspended
+                }
+            }
+
+            saveGame() {
+                const gameState = {
+                    day: this.day,
+                    money: this.money,
+                    reputation: this.reputation,
+                    customers: this.customers,
+                    maxCustomers: this.maxCustomers,
+                    totalSales: this.totalSales,
+                    totalCustomersServed: this.totalCustomersServed,
+                    totalRevenue: this.totalRevenue,
+                    fastestTime: this.fastestTime,
+                    orderAccuracy: this.orderAccuracy,
+                    inventory: { ...this.inventory },
+                    upgrades: { ...this.upgrades }
+                };
+                
+                localStorage.setItem('kopiPangkalanPremiumSave', JSON.stringify(gameState));
+                this.showNotification('💾 Game tersimpan dengan aman! Progress aman.', 'success');
+                this.playSound('save');
+            }
+
+            loadGame() {
+                try {
+                    const saved = localStorage.getItem('kopiPangkalanPremiumSave');
+                    if (saved) {
+                        const gameState = JSON.parse(saved);
+                        this.day = gameState.day || 1;
+                        this.money = gameState.money || 500000;
+                        this.reputation = gameState.reputation || 2;
+                        this.customers = gameState.customers || 0;
+                        this.maxCustomers = gameState.maxCustomers || 3;
+                        this.totalSales = gameState.totalSales || 0;
+                        this.totalCustomersServed = gameState.totalCustomersServed || 0;
+                        this.totalRevenue = gameState.totalRevenue || 0;
+                        this.fastestTime = gameState.fastestTime || Infinity;
+                        this.orderAccuracy = gameState.orderAccuracy || 0;
+                        this.inventory = { ...gameState.inventory, beans: 50, sugar: 30, milk: 20 };
+                        this.upgrades = { ...gameState.upgrades };
+                        
+                        this.updateUI();
+                        this.showNotification(`🎮 Game dimuat! Selamat kembali ke warung kopi tahun ${this.day + 1984}!`, 'info');
+                        this.playSound('load');
+                    }
+                } catch (e) {
+                    console.error('Error loading game:', e);
+                    this.showNotification('⚠️ Gagal memuat game, mulai baru.', 'warning');
+                }
+            }
+
+            startGameLoop() {
+                // Enhanced customer generation with probability
+                setInterval(() => {
+                    const probability = 0.4 + (this.reputation / 10); // Better rep = more customers
+                    if (Math.random() < probability && this.customers < this.maxCustomers) {
+                        this.generateCustomer();
+                    }
+                }, 8000);
+
+                // Update UI smoothly
+                setInterval(() => {
+                    this.updateUI();
+                }, 1000);
+
+                // Auto-save every 3 minutes
+                setInterval(() => {
+                    this.saveGame();
+                }, 180000);
+
+                // Daily income ticker
+                setInterval(() => {
+                    if (this.customers > 0) {
+                        const miniIncome = Math.floor(Math.random() * 5000) + 1000;
+                        this.money += miniIncome;
+                        this.totalRevenue += miniIncome;
+                    }
+                }, 30000); // Every 30 seconds
+
+                // Event timer update
+                setInterval(() => {
+                    this.updateEventTimer();
+                }, 60000); // Every minute
+            }
+        }
+
+        // Global functions for event handlers
+        function closeStatsModal() {
+            window.gameInstance?.closeStatsModal();
+        }
+
+        // Initialize game
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                new KopiPangkalanPremium();
+            }, 2000);
+        });
+
+        // PWA support
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => {
+                    // Ignore service worker errors
+                });
+            });
+        }
+
+        // Performance monitoring
+        if (performance) {
+            console.log('Kopi Pangkalan Simulator Premium loaded successfully!');
+            console.log('🎮 Game ready - Enjoy your coffee shop empire! ☕');
+        }
+    </script>
 </body>
 </html>
