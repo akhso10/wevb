@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Free Fire Diamond Top Up</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Roboto:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --container-width: 92%;
+            --container-max-width: 500px;
+            --container-padding: 8vw;
+            --font-size-title: clamp(2rem, 6vw, 2.8rem);
+            --font-size-input: clamp(1rem, 4vw, 1.1rem);
+            --font-size-button: clamp(1.1rem, 4.5vw, 1.5rem);
+            --font-size-status: clamp(1rem, 4vw, 1.3rem);
+            --primary-color: #ffd700;
+            --secondary-color: #ff6b00;
+            --accent-color: #00c3ff;
+            --dark-blue: #1a2a4f;
+            --diamond-color: #b9f2ff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f1c3f, #1a2a4f, #2a3f6f, #1a2a4f);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 5vw;
+            color: #fff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(255, 215, 0, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 195, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(255, 107, 0, 0.05) 0%, transparent 50%);
+            animation: bgPulse 8s infinite alternate;
+            z-index: -1;
+        }
+
+        @keyframes bgPulse {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.7; }
+        }
+
+        .floating-diamonds {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        .diamond {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--diamond-color);
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            opacity: 0.3;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
+
+        .container {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: var(--container-padding);
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            text-align: center;
+            width: var(--container-width);
+            max-width: var(--container-max-width);
+            animation: fadeIn 1.5s ease-in-out;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+            z-index: 2;
+        }
+
+        .container::after {
+            content: '';
+            position: absolute;
+            bottom: -60%;
+            left: -20%;
+            width: 140%;
+            height: 140%;
+            background: linear-gradient(transparent, rgba(255, 255, 255, 0.05));
+            animation: wave 10s infinite linear;
+            opacity: 0.5;
+        }
+
+        @keyframes wave {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-120%) rotate(5deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-50px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .logo-container {
+            position: relative;
+            margin-bottom: 5vw;
+        }
+
+        .logo {
+            width: clamp(100px, 30vw, 140px);
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.5));
+            margin-bottom: 2vw;
+        }
+
+        .logo-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: clamp(120px, 35vw, 160px);
+            height: clamp(120px, 35vw, 160px);
+            background: radial-gradient(circle, var(--primary-color) 0%, transparent 70%);
+            opacity: 0.3;
+            border-radius: 50%;
+            z-index: -1;
+            animation: pulse 3s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.2; transform: translate(-50%, -50%) scale(0.9); }
+            100% { opacity: 0.4; transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        h1 {
+            font-size: var(--font-size-title);
+            margin-bottom: 5vw;
+            text-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+            position: relative;
+            z-index: 1;
+            font-family: 'Roboto', sans-serif;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: clamp(0.9rem, 3.5vw, 1.1rem);
+            margin-bottom: 6vw;
+            opacity: 0.8;
+            color: #a0aec0;
+        }
+
+        .input-group {
+            margin-bottom: 5vw;
+            text-align: left;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 2vw;
+            font-weight: 600;
+            font-size: clamp(0.9rem, 3.5vw, 1rem);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-color);
+            z-index: 2;
+        }
+
+        input, select {
+            width: 100%;
+            padding: clamp(14px, 4vw, 18px) clamp(16px, 4vw, 20px) clamp(14px, 4vw, 18px) 45px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            font-size: var(--font-size-input);
+            outline: none;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23ffd700' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            padding-right: 40px;
+        }
+
+        input::placeholder {
+            color: #a0aec0;
+        }
+
+        input:focus, select:focus {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .diamond-amounts {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 3vw;
+            margin-bottom: 5vw;
+        }
+
+        .diamond-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 4vw 2vw;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .diamond-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .diamond-option:hover::before {
+            left: 100%;
+        }
+
+        .diamond-option:hover, .diamond-option.selected {
+            background: rgba(255, 215, 0, 0.1);
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .diamond-option.selected {
+            background: rgba(255, 215, 0, 0.15);
+        }
+
+        .diamond-count {
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            font-weight: 700;
+            color: var(--diamond-color);
+            margin-bottom: 1vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .diamond-label {
+            font-size: clamp(0.8rem, 3vw, 0.9rem);
+            color: #a0aec0;
+        }
+
+        .custom-diamond-input {
+            margin-top: 4vw;
+        }
+
+        button {
+            width: 100%;
+            padding: clamp(14px, 4.5vw, 18px) clamp(16px, 4.5vw, 20px);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 12px;
+            color: #1a2a4f;
+            font-size: var(--font-size-button);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+            position: relative;
+            z-index: 1;
+            margin-top: 2vw;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover, button:active {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
+        }
+
+        .process {
+            display: none;
+            margin-top: 6vw;
+            position: relative;
+            z-index: 1;
+        }
+
+        .loader {
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: clamp(40px, 15vw, 60px);
+            height: clamp(40px, 15vw, 60px);
+            animation: spin 1.2s linear infinite;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .loader::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border: 3px solid transparent;
+            border-top: 3px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite reverse;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status {
+            margin-top: 4vw;
+            font-size: var(--font-size-status);
+            font-weight: 600;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            color: var(--primary-color);
+            line-height: 1.4;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .status i {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .prank-container {
+            display: none;
+            margin-top: 4vw;
+            animation: popIn 0.8s ease-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .prank-title {
+            color: var(--secondary-color);
+            font-size: clamp(1.5rem, 6vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 3vw;
+            text-shadow: 0 3px 10px rgba(255, 107, 0, 0.5);
+            animation: shake 0.5s infinite alternate, colorShift 1.5s infinite;
+            line-height: 1.3;
+        }
+
+        .prank-message {
+            font-size: clamp(1rem, 4vw, 1.3rem);
+            margin-bottom: 4vw;
+            line-height: 1.5;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4vw;
+            border-radius: 15px;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .prank-emoji {
+            font-size: clamp(2.5rem, 12vw, 5rem);
+            margin: 4vw 0;
+            animation: bounce 1s infinite alternate;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-20px); }
+        }
+
+        .prank-button {
+            background: linear-gradient(135deg, var(--secondary-color), #ff4500);
+            margin-top: 4vw;
+            color: white;
+        }
+
+        .prank-button:hover {
+            background: linear-gradient(135deg, #ff4500, var(--secondary-color));
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0) rotate(0deg); }
+            25% { transform: translateX(-5px) rotate(-1deg); }
+            75% { transform: translateX(5px) rotate(1deg); }
+            100% { transform: translateX(0) rotate(0deg); }
+        }
+
+        @keyframes colorShift {
+            0% { color: var(--secondary-color); }
+            50% { color: var(--primary-color); }
+            100% { color: var(--secondary-color); }
+        }
+
+        .features {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 6vw;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 4vw;
+        }
+
+        .feature {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1vw;
+        }
+
+        .feature i {
+            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            color: var(--primary-color);
+        }
+
+        .feature span {
+            font-size: clamp(0.7rem, 3vw, 0.8rem);
+            color: #a0aec0;
+        }
+
+        .note {
+            display: none;
+            font-size: clamp(0.8rem, 3vw, 0.9rem);
+            margin-top: 5vw;
+            color: #fff;
+            opacity: 0.8;
+            position: relative;
+            z-index: 1;
+            font-style: italic;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        /* Media Queries */
+        @media (max-width: 480px) {
+            body {
+                padding: 3vw;
+            }
+            
+            .container {
+                border-radius: 20px;
+                padding: 6vw;
+            }
+            
+            .diamond-amounts {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-height: 600px) and (orientation: landscape) {
+            body {
+                padding: 2vw;
+                min-height: auto;
+                height: auto;
+            }
+            
+            .container {
+                padding: 4vw;
+                margin: 2vw 0;
+            }
+            
+            .logo {
+                width: 80px;
+                margin-bottom: 1vw;
+            }
+            
+            h1 {
+                margin-bottom: 3vw;
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                margin-bottom: 3vw;
+            }
+            
+            .input-group {
+                margin-bottom: 3vw;
+            }
+        }
+
+        @media screen and (-webkit-min-device-pixel-ratio:0) {
+            select,
+            textarea,
+            input {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-diamonds" id="floatingDiamonds"></div>
+    
+    <div class="container">
+        <div class="logo-container">
+            <div class="logo-glow"></div>
+            <img src="/image/logo ff.jpg".jpg" alt="logo ff" class="logo">
+        </div>
+        <h1>DIAMOND TOP UP</h1>
+        <p class="subtitle">Isi diamond dengan cepat dan aman</p>
+        
+        <div class="input-group">
+            <label for="playerId"><i class="fas fa-user"></i> Player ID</label>
+            <div class="input-with-icon">
+                <i class="fas fa-user input-icon"></i>
+                <input type="text" id="playerId" placeholder="Masukkan ID Player Anda">
+            </div>
+        </div>
+        
+        <div class="input-group">
+            <label for="diamondSelect"><i class="fas fa-gem"></i> Pilih Jumlah Diamond</label>
+            <div class="diamond-amounts">
+                <div class="diamond-option" data-amount="100">
+                    <div class="diamond-count"><i class="fas fa-gem"></i> 100</div>
+                    <div class="diamond-label">Diamond</div>
+                </div>
+                <div class="diamond-option" data-amount="500">
+                    <div class="diamond-count"><i class="fas fa-gem"></i> 500</div>
+                    <div class="diamond-label">Diamond</div>
+                </div>
+                <div class="diamond-option" data-amount="1000">
+                    <div class="diamond-count"><i class="fas fa-gem"></i> 1000</div>
+                    <div class="diamond-label">Diamond</div>
+                </div>
+                <div class="diamond-option" data-amount="5000">
+                    <div class="diamond-count"><i class="fas fa-gem"></i> 5000</div>
+                    <div class="diamond-label">Diamond</div>
+                </div>
+            </div>
+            
+            <div class="input-with-icon custom-diamond-input" id="customDiamondGroup" style="display: none;">
+                <i class="fas fa-edit input-icon"></i>
+                <input type="number" id="customDiamond" placeholder="Masukkan jumlah diamond">
+            </div>
+            
+            <select id="diamondSelect" style="display: none;">
+                <option value="">Pilih Jumlah Diamond</option>
+                <option value="100">100 Diamond</option>
+                <option value="500">500 Diamond</option>
+                <option value="1000">1000 Diamond</option>
+                <option value="5000">5000 Diamond</option>
+                <option value="custom">Jumlah Lainnya</option>
+            </select>
+        </div>
+        
+        <button onclick="startTopUp()">
+            <i class="fas fa-bolt"></i> TOP UP SEKARANG
+        </button>
+        
+        <div class="process" id="process">
+            <div class="loader"></div>
+            <p class="status" id="status">Menghubungkan ke Server...</p>
+        </div>
+        
+        <div class="prank-container" id="prankContainer">
+            <h2 class="prank-title">SELAMAT! ANDA KENA PRANK!</h2>
+            <div class="prank-emoji">aowowk</div>
+            <p class="prank-message">
+                p
+            </p>
+            <button class="prank-button" onclick="resetForm()">
+                <i class="fas fa-redo"></i> COBA LAGI
+            </button>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <i class="fas fa-bolt"></i>
+                <span>Instant</span>
+            </div>
+            <div class="feature">
+                <i class="fas fa-shield-alt"></i>
+                <span>Aman</span>
+            </div>
+            <div class="feature">
+                <i class="fas fa-headset"></i>
+                <span>Bantuan</span>
+            </div>
+        </div>
+        
+    </div>
+
+    <script>
+        // Generate floating diamonds
+        function generateFloatingDiamonds() {
+            const container = document.getElementById('floatingDiamonds');
+            const diamondCount = 15;
+            
+            for (let i = 0; i < diamondCount; i++) {
+                const diamond = document.createElement('div');
+                diamond.className = 'diamond';
+                diamond.style.left = Math.random() * 100 + '%';
+                diamond.style.animationDelay = Math.random() * 10 + 's';
+                diamond.style.animationDuration = (15 + Math.random() * 10) + 's';
+                container.appendChild(diamond);
+            }
+        }
+
+        // Initialize diamond options
+        function initDiamondOptions() {
+            const diamondOptions = document.querySelectorAll('.diamond-option');
+            const diamondSelect = document.getElementById('diamondSelect');
+            const customDiamondGroup = document.getElementById('customDiamondGroup');
+            
+            diamondOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    // Remove selected class from all options
+                    diamondOptions.forEach(opt => opt.classList.remove('selected'));
+                    
+                    // Add selected class to clicked option
+                    option.classList.add('selected');
+                    
+                    // Set the value in the hidden select
+                    diamondSelect.value = option.getAttribute('data-amount');
+                    
+                    // Hide custom input if not needed
+                    customDiamondGroup.style.display = 'none';
+                });
+            });
+            
+            // Handle custom amount selection
+            diamondSelect.addEventListener('change', () => {
+                if (diamondSelect.value === 'custom') {
+                    customDiamondGroup.style.display = 'block';
+                    document.getElementById('customDiamond').focus();
+                    
+                    // Remove selected class from all options
+                    diamondOptions.forEach(opt => opt.classList.remove('selected'));
+                } else {
+                    customDiamondGroup.style.display = 'none';
+                    
+                    // Select the corresponding option
+                    diamondOptions.forEach(opt => {
+                        if (opt.getAttribute('data-amount') === diamondSelect.value) {
+                            opt.classList.add('selected');
+                        } else {
+                            opt.classList.remove('selected');
+                        }
+                    });
+                }
+            });
+        }
+
+        // Start top up process
+        function startTopUp() {
+            const playerId = document.getElementById('playerId').value;
+            const diamondSelect = document.getElementById('diamondSelect');
+            let diamonds = diamondSelect.value;
+            
+            if (diamonds === 'custom') {
+                diamonds = document.getElementById('customDiamond').value;
+            }
+
+            if (!playerId || !diamonds || diamonds <= 0) {
+                alert('Harap masukkan ID Player dan jumlah diamond yang valid!');
+                return;
+            }
+
+            // Hide form and show process
+            document.querySelectorAll('.input-group, button').forEach(el => {
+                el.style.display = 'none';
+            });
+            
+            document.getElementById('process').style.display = 'block';
+            document.getElementById('status').innerHTML = '<i class="fas fa-server"></i> Menghubungkan ke Server...';
+
+            // Simulate top up process
+            setTimeout(() => {
+                document.getElementById('status').innerHTML = '<i class="fas fa-check-circle"></i> ID Player Terverifikasi';
+            }, 2000);
+
+            setTimeout(() => {
+                document.getElementById('status').innerHTML = '<i class="fas fa-credit-card"></i> Memproses Pembayaran...';
+            }, 4000);
+
+            setTimeout(() => {
+                document.getElementById('status').innerHTML = `<i class="fas fa-gem"></i> Menambahkan ${diamonds} Diamond ke Akun Anda...`;
+            }, 6000);
+
+            setTimeout(() => {
+                document.getElementById('status').innerHTML = '<i class="fas fa-sync-alt fa-spin"></i> Menyelesaikan Transaksi...';
+            }, 8000);
+
+            setTimeout(() => {
+                // Hide process and show prank message
+                document.getElementById('process').style.display = 'none';
+                document.getElementById('prankContainer').style.display = 'block';
+                createConfetti();
+                playPrankSound();
+            }, 10000);
+        }
+
+        // Reset form
+        function resetForm() {
+            // Reset form values
+            document.getElementById('playerId').value = '';
+            document.getElementById('diamondSelect').value = '';
+            document.getElementById('customDiamond').value = '';
+            document.getElementById('customDiamondGroup').style.display = 'none';
+            
+            // Remove selected class from options
+            document.querySelectorAll('.diamond-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Show form and hide prank message
+            document.querySelectorAll('.input-group, button').forEach(el => {
+                el.style.display = 'block';
+            });
+            
+            document.getElementById('process').style.display = 'none';
+            document.getElementById('prankContainer').style.display = 'none';
+            document.getElementById('note').style.display = 'none';
+        }
+
+        // Create confetti effect
+        function createConfetti() {
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff', '#ffd700', '#ff6b00'];
+            const container = document.querySelector('.container');
+            
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'diamond';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                confetti.style.opacity = '0.7';
+                confetti.style.width = '15px';
+                confetti.style.height = '15px';
+                confetti.style.position = 'absolute';
+                confetti.style.zIndex = '10';
+                
+                container.appendChild(confetti);
+                
+                // Animate confetti falling
+                const animation = confetti.animate([
+                    { top: '-10px', transform: 'rotate(0deg)' },
+                    { top: '100%', transform: `rotate(${Math.random() * 720}deg)` }
+                ], {
+                    duration: 2000 + Math.random() * 3000,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)'
+                });
+                
+                // Remove confetti after animation
+                animation.onfinish = () => {
+                    confetti.remove();
+                };
+            }
+        }
+
+        // Play prank sound
+        function playPrankSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(800, audioContext.currentTime + 0.2);
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                console.log("Web Audio API tidak didukung");
+            }
+        }
+
+        // Initialize when page loads
+        window.onload = function() {
+            generateFloatingDiamonds();
+            initDiamondOptions();
+        };
+    </script>
+</body>
+</html>
